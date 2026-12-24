@@ -226,9 +226,9 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      padding: calc(8px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 8px calc(12px + env(safe-area-inset-left));
-      background: rgba(15, 23, 42, 0.82);
+      gap: 6px;
+      padding: calc(6px + env(safe-area-inset-top)) calc(10px + env(safe-area-inset-right)) 6px calc(10px + env(safe-area-inset-left));
+      background: rgba(15, 23, 42, 0.84);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
@@ -237,14 +237,14 @@
 
     .scores {
       display: flex;
-      gap: 6px;
+      gap: 5px;
       align-items: center;
       max-width: 34%;
       overflow: hidden;
     }
 
     .score-pill {
-      padding: 5px 10px;
+      padding: 4px 9px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: 700;
@@ -287,19 +287,19 @@
     .right-hud {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 5px;
     }
 
     .timer-badge {
-      min-width: 44px;
+      min-width: 42px;
       text-align: center;
-      padding: 5px 8px;
+      padding: 5px 7px;
       border-radius: 10px;
       background: rgba(245, 158, 11, 0.2);
       border: 1px solid rgba(245, 158, 11, 0.5);
       color: #fde68a;
       font-weight: 800;
-      font-size: 14px;
+      font-size: 13px;
     }
 
     .timer-badge.urgent {
@@ -312,7 +312,7 @@
       background: rgba(255, 255, 255, 0.08);
       border: 1px solid var(--border);
       color: white;
-      padding: 6px 9px;
+      padding: 5px 8px;
       border-radius: 10px;
       font-size: 13px;
       font-weight: 600;
@@ -324,16 +324,16 @@
       background: rgba(255, 255, 255, 0.2);
     }
 
-    /* BÖLGE RENK REHBERİ (Sadece En Kolay modda) */
+    /* BÖLGE RENK REHBERİ */
     #region-legend {
       display: none;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 6px 10px;
-      padding: 5px 10px;
-      background: rgba(15, 23, 42, 0.65);
+      gap: 4px 8px;
+      padding: 4px 8px;
+      background: rgba(15, 23, 42, 0.68);
       border-bottom: 1px solid var(--border);
-      font-size: 11px;
+      font-size: 10px;
       font-weight: 600;
       color: #e2e8f0;
     }
@@ -345,9 +345,9 @@
     }
 
     .legend-dot {
-      width: 9px;
-      height: 9px;
-      border-radius: 3px;
+      width: 8px;
+      height: 8px;
+      border-radius: 2px;
       display: inline-block;
     }
 
@@ -359,21 +359,21 @@
       align-items: center;
       justify-content: center;
       overflow: hidden;
-      padding: 4px env(safe-area-inset-right) calc(6px + env(safe-area-inset-bottom)) env(safe-area-inset-left);
+      padding: 2px env(safe-area-inset-right) calc(2px + env(safe-area-inset-bottom)) env(safe-area-inset-left);
     }
 
     svg#turkey-map {
       width: 100%;
       height: 100%;
-      touch-action: manipulation;
+      touch-action: none;
     }
 
     .province {
       fill: #1e293b;
       stroke: #475569;
-      stroke-width: 0.8px;
+      stroke-width: 0.7px;
       cursor: pointer;
-      transition: fill 0.18s ease, stroke 0.18s ease, opacity 0.18s ease;
+      transition: fill 0.18s ease, stroke 0.18s ease;
     }
 
     .province:hover {
@@ -383,13 +383,13 @@
     .province.correct {
       fill: var(--success) !important;
       stroke: #bbf7d0 !important;
-      stroke-width: 1.5px;
+      stroke-width: 1.4px;
     }
 
     .province.wrong {
       fill: var(--danger) !important;
       stroke: #fecaca !important;
-      stroke-width: 1.5px;
+      stroke-width: 1.4px;
     }
 
     .hard-mode .province {
@@ -412,11 +412,46 @@
 
     .city-label {
       fill: #f8fafc;
-      font-size: 7px;
+      font-size: 7.2px;
       font-weight: 700;
       text-anchor: middle;
       pointer-events: none;
       text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
+    }
+
+    /* ZOOM KONTROLLERİ */
+    .zoom-controls {
+      position: absolute;
+      right: calc(10px + env(safe-area-inset-right));
+      bottom: calc(10px + env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      z-index: 20;
+    }
+
+    .zoom-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      color: var(--text);
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    }
+
+    .zoom-btn:active {
+      background: rgba(56, 189, 248, 0.35);
+      transform: scale(0.94);
     }
 
     /* TOAST BİLDİRİMİ */
@@ -465,9 +500,9 @@
 
     @media (max-width: 520px) {
       .target-city { font-size: 16px; }
-      .score-pill { font-size: 11px; padding: 4px 7px; max-width: 82px; }
-      .icon-btn { padding: 5px 7px; font-size: 12px; }
-      #region-legend { font-size: 10px; gap: 4px 7px; }
+      .score-pill { font-size: 11px; padding: 3px 6px; max-width: 78px; }
+      .icon-btn { padding: 4px 6px; font-size: 12px; }
+      .zoom-btn { width: 32px; height: 32px; font-size: 16px; }
     }
   </style>
 </head>
@@ -542,7 +577,13 @@
 
       <div class="map-wrapper" id="map-wrapper">
         <div id="loading-msg">Türkiye haritası yükleniyor...</div>
-        <svg id="turkey-map" viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid meet"></svg>
+        <svg id="turkey-map" viewBox="0 0 1000 440" preserveAspectRatio="xMidYMid meet"></svg>
+
+        <div class="zoom-controls">
+          <button class="zoom-btn" id="zoom-in-btn" title="Yakınlaştır">+</button>
+          <button class="zoom-btn" id="zoom-out-btn" title="Uzaklaştır">−</button>
+          <button class="zoom-btn" id="zoom-reset-btn" title="Sıfırla" style="font-size:15px;">↺</button>
+        </div>
       </div>
     </div>
   </div>
@@ -561,7 +602,6 @@
   <script>
     const GEOJSON_URL = "https://raw.githubusercontent.com/cihadturhan/tr-geojson/master/geo/tr-cities-utf8.json";
 
-    // 7 Coğrafi Bölge tanımları ve renkleri
     const REGION_COLORS = {
       "Marmara": "#0284c7",
       "Ege": "#0d9488",
@@ -620,10 +660,13 @@
       locked: false,
       muted: false,
       projection: null,
-      path: null
+      path: null,
+      zoomBehavior: null,
+      mapSvg: null,
+      mapLayer: null
     };
 
-    // Bölge rehberini oluştur
+    // Bölge rehberi
     const legendEl = document.getElementById("region-legend");
     Object.entries(REGION_COLORS).forEach(([region, color]) => {
       const item = document.createElement("div");
@@ -633,7 +676,7 @@
     });
 
     // =====================
-    // SES MOTORU (Web Audio API)
+    // SES MOTORU
     // =====================
     let audioCtx = null;
     function getAudioCtx() {
@@ -702,7 +745,7 @@
     });
 
     // =====================
-    // AKILLI TAM EKRAN KONTROLÜ
+    // TAM EKRAN KONTROLÜ
     // =====================
     function isFullscreen() {
       return !!(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement);
@@ -755,7 +798,7 @@
     });
 
     // =====================
-    // OYUN MANTIĞI
+    // OYUN MANTIĞI & ZOOM
     // =====================
     function updateNameInputsVisibility() {
       const box = document.getElementById("name-inputs-box");
@@ -824,8 +867,9 @@
       svg.selectAll("*").remove();
 
       const width = 1000;
-      const height = 500;
-      state.projection = d3.geoMercator().fitExtent([[18, 18], [width - 18, height - 18]], state.geojson);
+      const height = 440;
+      // Kenar boşluğunu 18'den 4'e düşürerek haritayı ekrana olabildiğince büyük sığdır
+      state.projection = d3.geoMercator().fitExtent([[4, 4], [width - 4, height - 4]], state.geojson);
       state.path = d3.geoPath().projection(state.projection);
 
       const wrapper = document.getElementById("map-wrapper");
@@ -833,6 +877,19 @@
       legendEl.style.display = state.diff === "easiest" ? "flex" : "none";
 
       const g = svg.append("g").attr("id", "map-layer");
+      state.mapSvg = svg;
+      state.mapLayer = g;
+
+      // D3 Zoom & Pan
+      state.zoomBehavior = d3.zoom()
+        .scaleExtent([1, 4.5])
+        .translateExtent([[-120, -80], [width + 120, height + 80]])
+        .on("zoom", (event) => {
+          g.attr("transform", event.transform);
+        });
+
+      svg.call(state.zoomBehavior);
+      svg.call(state.zoomBehavior.transform, d3.zoomIdentity);
 
       g.selectAll("path.province")
         .data(state.cities)
@@ -864,7 +921,6 @@
         .style("fill", "none")
         .style("stroke-opacity", "0.25");
 
-      // En Kolay ve Kolay modda il isimleri görünür
       if (state.diff === "easy" || state.diff === "easiest") {
         g.selectAll("text.city-label")
           .data(state.cities)
@@ -879,13 +935,38 @@
       if (state.diff === "hard") {
         svg.on("click", function (event) {
           if (state.locked) return;
-          const [mx, my] = d3.pointer(event);
+          const [mx, my] = d3.pointer(event, g.node());
           handleHardClick(mx, my);
         });
       } else {
         svg.on("click", null);
       }
     }
+
+    // Zoom buton olayları
+    document.getElementById("zoom-in-btn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (state.mapSvg && state.zoomBehavior) {
+        sfx.click();
+        state.mapSvg.transition().duration(220).call(state.zoomBehavior.scaleBy, 1.45);
+      }
+    });
+
+    document.getElementById("zoom-out-btn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (state.mapSvg && state.zoomBehavior) {
+        sfx.click();
+        state.mapSvg.transition().duration(220).call(state.zoomBehavior.scaleBy, 0.7);
+      }
+    });
+
+    document.getElementById("zoom-reset-btn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      if (state.mapSvg && state.zoomBehavior) {
+        sfx.click();
+        state.mapSvg.transition().duration(250).call(state.zoomBehavior.transform, d3.zoomIdentity);
+      }
+    });
 
     function startGame() {
       getAudioCtx();
@@ -1030,22 +1111,23 @@
       state.scores[state.currentPlayer] += pts;
       highlightProvince(state.target.properties.name, "correct");
 
-      const svg = d3.select("#turkey-map");
-      svg.append("line")
-        .attr("class", "temp-marker")
-        .attr("x1", mx).attr("y1", my)
-        .attr("x2", tx).attr("y2", ty)
-        .attr("stroke", "#fde047")
-        .attr("stroke-width", 2)
-        .attr("stroke-dasharray", "4 4");
+      if (state.mapLayer) {
+        state.mapLayer.append("line")
+          .attr("class", "temp-marker")
+          .attr("x1", mx).attr("y1", my)
+          .attr("x2", tx).attr("y2", ty)
+          .attr("stroke", "#fde047")
+          .attr("stroke-width", 2)
+          .attr("stroke-dasharray", "4 4");
 
-      svg.append("circle")
-        .attr("class", "temp-marker")
-        .attr("cx", mx).attr("cy", my)
-        .attr("r", 6)
-        .attr("fill", "#ef4444")
-        .attr("stroke", "white")
-        .attr("stroke-width", 1.5);
+        state.mapLayer.append("circle")
+          .attr("class", "temp-marker")
+          .attr("cx", mx).attr("cy", my)
+          .attr("r", 6)
+          .attr("fill", "#ef4444")
+          .attr("stroke", "white")
+          .attr("stroke-width", 1.5);
+      }
 
       showToast(`${km} km fark! +${pts} puan`, pts >= 60 ? "#22c55e" : "#f59e0b");
       updateScores();
