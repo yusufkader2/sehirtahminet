@@ -2,7 +2,7 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>İl Bulmaca - Türkiye Haritası Oyunu</title>
   <script src="https://d3js.org/d3.v7.min.js"></script>
   <style>
@@ -25,15 +25,15 @@
       user-select: none;
     }
 
-    body {
+    html, body {
       margin: 0;
       padding: 0;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       background: radial-gradient(circle at top, #172554 0%, var(--bg) 60%);
       color: var(--text);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
       overflow: hidden;
     }
 
@@ -47,6 +47,22 @@
       justify-content: center;
       padding: 16px;
       background: radial-gradient(circle at top, #1e293b 0%, #0b1120 70%);
+    }
+
+    .setup-fs-btn {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 55;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 12px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      backdrop-filter: blur(10px);
     }
 
     .setup-card {
@@ -134,7 +150,8 @@
     #game-screen {
       display: none;
       width: 100%;
-      height: 100vh;
+      height: 100%;
+      height: 100dvh;
       flex-direction: column;
     }
 
@@ -156,8 +173,8 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
-      padding: 12px 16px;
+      gap: 8px;
+      padding: 10px 14px;
       background: rgba(15, 23, 42, 0.78);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
@@ -166,17 +183,18 @@
 
     .scores {
       display: flex;
-      gap: 10px;
+      gap: 8px;
       align-items: center;
     }
 
     .score-pill {
-      padding: 6px 12px;
+      padding: 6px 10px;
       border-radius: 999px;
       font-size: 13px;
       font-weight: 700;
       background: rgba(255, 255, 255, 0.08);
       border: 1px solid transparent;
+      white-space: nowrap;
     }
 
     .score-pill.active-p {
@@ -188,6 +206,7 @@
     .target-box {
       text-align: center;
       flex: 1;
+      min-width: 0;
     }
 
     .target-label {
@@ -201,24 +220,27 @@
       font-size: 20px;
       font-weight: 800;
       color: #fde047;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .right-hud {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 6px;
     }
 
     .timer-badge {
-      min-width: 48px;
+      min-width: 46px;
       text-align: center;
-      padding: 6px 10px;
+      padding: 6px 8px;
       border-radius: 10px;
       background: rgba(245, 158, 11, 0.2);
       border: 1px solid rgba(245, 158, 11, 0.5);
       color: #fde68a;
       font-weight: 800;
-      font-size: 15px;
+      font-size: 14px;
     }
 
     .icon-btn {
@@ -228,7 +250,13 @@
       padding: 6px 10px;
       border-radius: 10px;
       font-size: 13px;
+      font-weight: 600;
       cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .icon-btn:active {
+      background: rgba(255, 255, 255, 0.2);
     }
 
     /* HARİTA */
@@ -239,13 +267,12 @@
       align-items: center;
       justify-content: center;
       overflow: hidden;
-      padding: 8px;
+      padding: 6px;
     }
 
     svg#turkey-map {
       width: 100%;
       height: 100%;
-      max-height: 82vh;
       touch-action: manipulation;
     }
 
@@ -273,7 +300,6 @@
       stroke-width: 1.5px;
     }
 
-    /* Zor mod: İl sınırları gizli, sadece dış çerçeve */
     .hard-mode .province {
       fill: #172033;
       stroke: transparent;
@@ -348,6 +374,7 @@
 
   <!-- BAŞLANGIÇ EKRANI -->
   <div id="setup-screen">
+    <button class="setup-fs-btn fs-toggle-btn" title="Tam Ekran">⛶ Tam Ekran</button>
     <div class="setup-card">
       <h1 class="title">İl Bulmaca TR</h1>
       <p class="subtitle">81 ilin gerçek sınırlarıyla tek veya iki kişilik yarış</p>
@@ -393,6 +420,7 @@
 
         <div class="right-hud">
           <div class="timer-badge" id="timer-badge">10s</div>
+          <button class="icon-btn fs-toggle-btn" title="Tam Ekran">⛶</button>
           <button class="icon-btn" id="menu-btn">Menü</button>
         </div>
       </div>
@@ -435,6 +463,44 @@
       projection: null,
       path: null
     };
+
+    // TAM EKRAN KONTROLÜ
+    function isFullscreen() {
+      return !!(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement);
+    }
+
+    function toggleFullscreen() {
+      const el = document.documentElement;
+      if (!isFullscreen()) {
+        if (el.requestFullscreen) el.requestFullscreen();
+        else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
+        else if (el.mozRequestFullScreen) el.mozRequestFullScreen();
+        else if (el.msRequestFullscreen) el.msRequestFullscreen();
+      } else {
+        if (document.exitFullscreen) document.exitFullscreen();
+        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+        else if (document.mozCancelFullScreen) document.mozCancelFullScreen();
+        else if (document.msExitFullscreen) document.msExitFullscreen();
+      }
+    }
+
+    function updateFullscreenButtons() {
+      const active = isFullscreen();
+      document.querySelectorAll(".fs-toggle-btn").forEach(btn => {
+        if (btn.classList.contains("setup-fs-btn")) {
+          btn.textContent = active ? "✕ Çık" : "⛶ Tam Ekran";
+        } else {
+          btn.textContent = active ? "✕" : "⛶";
+        }
+      });
+    }
+
+    document.querySelectorAll(".fs-toggle-btn").forEach(btn => {
+      btn.addEventListener("click", toggleFullscreen);
+    });
+    ["fullscreenchange", "webkitfullscreenchange", "mozfullscreenchange", "MSFullscreenChange"].forEach(ev => {
+      document.addEventListener(ev, updateFullscreenButtons);
+    });
 
     // Seçim butonları
     function setupOptionGroup(groupId, key) {
@@ -494,7 +560,6 @@
 
       const g = svg.append("g").attr("id", "map-layer");
 
-      // İl sınırları
       g.selectAll("path.province")
         .data(state.cities)
         .enter()
@@ -506,7 +571,6 @@
           handleProvinceClick(event, d);
         });
 
-      // Dış sınır (Zor mod için)
       const outlineGroup = g.append("g").attr("class", "turkey-outline");
       outlineGroup.selectAll("path")
         .data(state.cities)
@@ -518,7 +582,6 @@
         .style("fill", "none")
         .style("stroke-opacity", "0.25");
 
-      // Kolay modda il isimleri
       if (state.diff === "easy") {
         g.selectAll("text.city-label")
           .data(state.cities)
@@ -530,7 +593,6 @@
           .text(d => d.properties.name);
       }
 
-      // Zor modda serbest tıklama yakalayıcı
       if (state.diff === "hard") {
         svg.on("click", function (event) {
           if (state.locked) return;
@@ -550,7 +612,7 @@
       state.round = 0;
       state.currentPlayer = 1;
       state.scores = { 1: 0, 2: 0 };
-      state.totalRounds = state.mode === "duo" ? 10 : 10;
+      state.totalRounds = 10;
 
       document.getElementById("p1-score").textContent = "0";
       document.getElementById("p2-score").textContent = "0";
@@ -584,7 +646,6 @@
       document.getElementById("p1-pill").classList.toggle("active-p", state.currentPlayer === 1);
       document.getElementById("p2-pill").classList.toggle("active-p", state.currentPlayer === 2);
 
-      // 2 Kişilik modda haritayı döndür
       const rotator = document.getElementById("game-rotator");
       if (state.mode === "duo") {
         rotator.classList.toggle("rotated-180", state.currentPlayer === 2);
@@ -658,7 +719,7 @@
 
       const [tx, ty] = state.path.centroid(state.target);
       const distPx = Math.hypot(mx - tx, my - ty);
-      const km = Math.round(distPx * 1.75); // Yaklaşık ölçek
+      const km = Math.round(distPx * 1.75);
       const pts = Math.max(0, Math.round(100 - km * 0.25));
 
       state.scores[state.currentPlayer] += pts;
