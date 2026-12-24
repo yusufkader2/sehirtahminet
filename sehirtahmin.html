@@ -239,7 +239,7 @@
       display: flex;
       gap: 5px;
       align-items: center;
-      max-width: 34%;
+      max-width: 30%;
       overflow: hidden;
     }
 
@@ -253,7 +253,7 @@
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
-      max-width: 115px;
+      max-width: 110px;
     }
 
     .score-pill.active-p {
@@ -287,13 +287,13 @@
     .right-hud {
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 4px;
     }
 
     .timer-badge {
-      min-width: 42px;
+      min-width: 40px;
       text-align: center;
-      padding: 5px 7px;
+      padding: 5px 6px;
       border-radius: 10px;
       background: rgba(245, 158, 11, 0.2);
       border: 1px solid rgba(245, 158, 11, 0.5);
@@ -312,16 +312,25 @@
       background: rgba(255, 255, 255, 0.08);
       border: 1px solid var(--border);
       color: white;
-      padding: 5px 8px;
-      border-radius: 10px;
+      padding: 5px 7px;
+      border-radius: 9px;
       font-size: 13px;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
       white-space: nowrap;
+      line-height: 1.1;
     }
 
     .icon-btn:active {
-      background: rgba(255, 255, 255, 0.2);
+      background: rgba(56, 189, 248, 0.3);
+      transform: scale(0.95);
+    }
+
+    .zoom-group {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      padding-right: 2px;
     }
 
     /* BÖLGE RENK REHBERİ */
@@ -419,41 +428,6 @@
       text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
     }
 
-    /* ZOOM KONTROLLERİ */
-    .zoom-controls {
-      position: absolute;
-      right: calc(10px + env(safe-area-inset-right));
-      bottom: calc(10px + env(safe-area-inset-bottom));
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      z-index: 20;
-    }
-
-    .zoom-btn {
-      width: 36px;
-      height: 36px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: rgba(15, 23, 42, 0.85);
-      backdrop-filter: blur(10px);
-      -webkit-backdrop-filter: blur(10px);
-      color: var(--text);
-      font-size: 18px;
-      font-weight: 700;
-      line-height: 1;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
-    }
-
-    .zoom-btn:active {
-      background: rgba(56, 189, 248, 0.35);
-      transform: scale(0.94);
-    }
-
     /* TOAST BİLDİRİMİ */
     #feedback-toast {
       position: fixed;
@@ -498,11 +472,11 @@
       padding: 16px;
     }
 
-    @media (max-width: 520px) {
-      .target-city { font-size: 16px; }
-      .score-pill { font-size: 11px; padding: 3px 6px; max-width: 78px; }
+    @media (max-width: 560px) {
+      .target-city { font-size: 15px; }
+      .score-pill { font-size: 11px; padding: 3px 6px; max-width: 72px; }
       .icon-btn { padding: 4px 6px; font-size: 12px; }
-      .zoom-btn { width: 32px; height: 32px; font-size: 16px; }
+      .timer-badge { min-width: 34px; font-size: 12px; padding: 4px 5px; }
     }
   </style>
 </head>
@@ -567,6 +541,11 @@
 
         <div class="right-hud">
           <div class="timer-badge" id="timer-badge">10s</div>
+          <div class="zoom-group">
+            <button class="icon-btn" id="zoom-in-btn" title="Yakınlaştır">+</button>
+            <button class="icon-btn" id="zoom-out-btn" title="Uzaklaştır">−</button>
+            <button class="icon-btn" id="zoom-reset-btn" title="Sıfırla">↺</button>
+          </div>
           <button class="icon-btn mute-toggle-btn" title="Sesi Aç/Kapat">🔊</button>
           <button class="icon-btn fs-toggle-btn" title="Tam Ekran">⛶</button>
           <button class="icon-btn" id="menu-btn">Menü</button>
@@ -578,12 +557,6 @@
       <div class="map-wrapper" id="map-wrapper">
         <div id="loading-msg">Türkiye haritası yükleniyor...</div>
         <svg id="turkey-map" viewBox="0 0 1000 440" preserveAspectRatio="xMidYMid meet"></svg>
-
-        <div class="zoom-controls">
-          <button class="zoom-btn" id="zoom-in-btn" title="Yakınlaştır">+</button>
-          <button class="zoom-btn" id="zoom-out-btn" title="Uzaklaştır">−</button>
-          <button class="zoom-btn" id="zoom-reset-btn" title="Sıfırla" style="font-size:15px;">↺</button>
-        </div>
       </div>
     </div>
   </div>
@@ -868,7 +841,6 @@
 
       const width = 1000;
       const height = 440;
-      // Kenar boşluğunu 18'den 4'e düşürerek haritayı ekrana olabildiğince büyük sığdır
       state.projection = d3.geoMercator().fitExtent([[4, 4], [width - 4, height - 4]], state.geojson);
       state.path = d3.geoPath().projection(state.projection);
 
@@ -880,7 +852,6 @@
       state.mapSvg = svg;
       state.mapLayer = g;
 
-      // D3 Zoom & Pan
       state.zoomBehavior = d3.zoom()
         .scaleExtent([1, 4.5])
         .translateExtent([[-120, -80], [width + 120, height + 80]])
