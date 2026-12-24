@@ -30,6 +30,11 @@
       user-select: none;
     }
 
+    input {
+      -webkit-user-select: text;
+      user-select: text;
+    }
+
     html, body {
       margin: 0;
       padding: 0;
@@ -53,6 +58,7 @@
       justify-content: center;
       padding: calc(16px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
       background: radial-gradient(circle at top, #1e293b 0%, #0b1120 70%);
+      overflow-y: auto;
     }
 
     .top-right-controls {
@@ -85,21 +91,22 @@
 
     .setup-card {
       width: 100%;
-      max-width: 480px;
+      max-width: 500px;
       background: var(--card);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
       border: 1px solid var(--border);
       border-radius: 24px;
-      padding: 24px;
+      padding: 22px;
       box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+      margin: auto;
     }
 
     .title {
-      font-size: 28px;
+      font-size: 26px;
       font-weight: 800;
       text-align: center;
-      margin: 0 0 6px;
+      margin: 0 0 4px;
       background: linear-gradient(90deg, #38bdf8, #818cf8);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
@@ -108,22 +115,22 @@
     .subtitle {
       text-align: center;
       color: var(--muted);
-      font-size: 14px;
-      margin: 0 0 20px;
+      font-size: 13px;
+      margin: 0 0 18px;
     }
 
     .group-label {
-      font-size: 12px;
+      font-size: 11px;
       text-transform: uppercase;
       letter-spacing: 0.08em;
       color: var(--muted);
-      margin: 14px 0 8px;
+      margin: 12px 0 6px;
       font-weight: 700;
     }
 
     .btn-group {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(90px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(95px, 1fr));
       gap: 8px;
     }
 
@@ -131,9 +138,9 @@
       background: rgba(255, 255, 255, 0.06);
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 10px 8px;
+      padding: 9px 6px;
       border-radius: 12px;
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 600;
       cursor: pointer;
       transition: all 0.2s ease;
@@ -146,10 +153,37 @@
       box-shadow: 0 0 0 1px var(--accent);
     }
 
+    .name-inputs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .name-inputs.single {
+      grid-template-columns: 1fr;
+    }
+
+    .name-input {
+      width: 100%;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    .name-input:focus {
+      border-color: var(--accent);
+    }
+
     .start-btn {
       width: 100%;
-      margin-top: 22px;
-      padding: 14px;
+      margin-top: 18px;
+      padding: 13px;
       border: none;
       border-radius: 14px;
       background: linear-gradient(90deg, #0284c7, #4f46e5);
@@ -205,16 +239,21 @@
       display: flex;
       gap: 6px;
       align-items: center;
+      max-width: 34%;
+      overflow: hidden;
     }
 
     .score-pill {
       padding: 5px 10px;
       border-radius: 999px;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 700;
       background: rgba(255, 255, 255, 0.08);
       border: 1px solid transparent;
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 115px;
     }
 
     .score-pill.active-p {
@@ -285,6 +324,33 @@
       background: rgba(255, 255, 255, 0.2);
     }
 
+    /* BÖLGE RENK REHBERİ (Sadece En Kolay modda) */
+    #region-legend {
+      display: none;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px 10px;
+      padding: 5px 10px;
+      background: rgba(15, 23, 42, 0.65);
+      border-bottom: 1px solid var(--border);
+      font-size: 11px;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .legend-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
     /* HARİTA */
     .map-wrapper {
       flex: 1;
@@ -307,11 +373,11 @@
       stroke: #475569;
       stroke-width: 0.8px;
       cursor: pointer;
-      transition: fill 0.18s ease, stroke 0.18s ease;
+      transition: fill 0.18s ease, stroke 0.18s ease, opacity 0.18s ease;
     }
 
     .province:hover {
-      fill: #334155;
+      filter: brightness(1.22);
     }
 
     .province.correct {
@@ -327,7 +393,7 @@
     }
 
     .hard-mode .province {
-      fill: #172033;
+      fill: #172033 !important;
       stroke: transparent;
       stroke-width: 0;
     }
@@ -345,12 +411,12 @@
     }
 
     .city-label {
-      fill: #cbd5e1;
+      fill: #f8fafc;
       font-size: 7px;
-      font-weight: 600;
+      font-weight: 700;
       text-anchor: middle;
       pointer-events: none;
-      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
     }
 
     /* TOAST BİLDİRİMİ */
@@ -399,8 +465,9 @@
 
     @media (max-width: 520px) {
       .target-city { font-size: 16px; }
-      .score-pill { font-size: 12px; padding: 4px 8px; }
-      .icon-btn { padding: 5px 8px; font-size: 12px; }
+      .score-pill { font-size: 11px; padding: 4px 7px; max-width: 82px; }
+      .icon-btn { padding: 5px 7px; font-size: 12px; }
+      #region-legend { font-size: 10px; gap: 4px 7px; }
     }
   </style>
 </head>
@@ -423,8 +490,15 @@
         <button class="opt-btn" data-val="duo">2 Kişilik (Dönen)</button>
       </div>
 
+      <div class="group-label" id="names-label">Oyuncu Adı</div>
+      <div class="name-inputs single" id="name-inputs-box">
+        <input type="text" id="p1-name-input" class="name-input" placeholder="1. Oyuncu adı" maxlength="16" />
+        <input type="text" id="p2-name-input" class="name-input" placeholder="2. Oyuncu adı" maxlength="16" style="display:none;" />
+      </div>
+
       <div class="group-label">Zorluk Seviyesi</div>
       <div class="btn-group" id="diff-group">
+        <button class="opt-btn" data-val="easiest">En Kolay (Bölgeli)</button>
         <button class="opt-btn active" data-val="easy">Kolay (İsimli)</button>
         <button class="opt-btn" data-val="medium">Orta (İsimsiz)</button>
         <button class="opt-btn" data-val="hard">Zor (Göz Kararı)</button>
@@ -447,8 +521,8 @@
     <div class="game-rotator" id="game-rotator">
       <div class="hud">
         <div class="scores">
-          <div class="score-pill active-p" id="p1-pill">O1: <span id="p1-score">0</span></div>
-          <div class="score-pill" id="p2-pill" style="display:none;">O2: <span id="p2-score">0</span></div>
+          <div class="score-pill active-p" id="p1-pill"><span id="p1-label">Oyuncu 1</span>: <span id="p1-score">0</span></div>
+          <div class="score-pill" id="p2-pill" style="display:none;"><span id="p2-label">Oyuncu 2</span>: <span id="p2-score">0</span></div>
         </div>
 
         <div class="target-box">
@@ -463,6 +537,8 @@
           <button class="icon-btn" id="menu-btn">Menü</button>
         </div>
       </div>
+
+      <div id="region-legend"></div>
 
       <div class="map-wrapper" id="map-wrapper">
         <div id="loading-msg">Türkiye haritası yükleniyor...</div>
@@ -485,6 +561,48 @@
   <script>
     const GEOJSON_URL = "https://raw.githubusercontent.com/cihadturhan/tr-geojson/master/geo/tr-cities-utf8.json";
 
+    // 7 Coğrafi Bölge tanımları ve renkleri
+    const REGION_COLORS = {
+      "Marmara": "#0284c7",
+      "Ege": "#0d9488",
+      "Akdeniz": "#d97706",
+      "İç Anadolu": "#b45309",
+      "Karadeniz": "#15803d",
+      "Doğu Anadolu": "#7c3aed",
+      "Güneydoğu Anadolu": "#be123c"
+    };
+
+    const CITY_REGION_MAP = {
+      "BALIKESİR": "Marmara", "BİLECİK": "Marmara", "BURSA": "Marmara", "ÇANAKKALE": "Marmara",
+      "EDİRNE": "Marmara", "İSTANBUL": "Marmara", "KIRKLARELİ": "Marmara", "KOCAELİ": "Marmara",
+      "SAKARYA": "Marmara", "TEKİRDAĞ": "Marmara", "YALOVA": "Marmara",
+
+      "AFYONKARAHİSAR": "Ege", "AYDIN": "Ege", "DENİZLİ": "Ege", "İZMİR": "Ege",
+      "KÜTAHYA": "Ege", "MANİSA": "Ege", "MUĞLA": "Ege", "UŞAK": "Ege",
+
+      "ADANA": "Akdeniz", "ANTALYA": "Akdeniz", "BURDUR": "Akdeniz", "HATAY": "Akdeniz",
+      "ISPARTA": "Akdeniz", "KAHRAMANMARAŞ": "Akdeniz", "MERSİN": "Akdeniz", "İÇEL": "Akdeniz", "OSMANİYE": "Akdeniz",
+
+      "AKSARAY": "İç Anadolu", "ANKARA": "İç Anadolu", "ÇANKIRI": "İç Anadolu", "ESKİŞEHİR": "İç Anadolu",
+      "KARAMAN": "İç Anadolu", "KAYSERİ": "İç Anadolu", "KIRIKKALE": "İç Anadolu", "KIRŞEHİR": "İç Anadolu",
+      "KONYA": "İç Anadolu", "NEVŞEHİR": "İç Anadolu", "NİĞDE": "İç Anadolu", "SİVAS": "İç Anadolu", "YOZGAT": "İç Anadolu",
+
+      "AMASYA": "Karadeniz", "ARTVİN": "Karadeniz", "BARTIN": "Karadeniz", "BAYBURT": "Karadeniz",
+      "BOLU": "Karadeniz", "ÇORUM": "Karadeniz", "DÜZCE": "Karadeniz", "GİRESUN": "Karadeniz",
+      "GÜMÜŞHANE": "Karadeniz", "KARABÜK": "Karadeniz", "KASTAMONU": "Karadeniz", "ORDU": "Karadeniz",
+      "RİZE": "Karadeniz", "SAMSUN": "Karadeniz", "SİNOP": "Karadeniz", "TOKAT": "Karadeniz",
+      "TRABZON": "Karadeniz", "ZONGULDAK": "Karadeniz",
+
+      "AĞRI": "Doğu Anadolu", "ARDAHAN": "Doğu Anadolu", "BİNGÖL": "Doğu Anadolu", "BİTLİS": "Doğu Anadolu",
+      "ELAZIĞ": "Doğu Anadolu", "ERZİNCAN": "Doğu Anadolu", "ERZURUM": "Doğu Anadolu", "HAKKARİ": "Doğu Anadolu",
+      "IĞDIR": "Doğu Anadolu", "KARS": "Doğu Anadolu", "MALATYA": "Doğu Anadolu", "MUŞ": "Doğu Anadolu",
+      "TUNCELİ": "Doğu Anadolu", "VAN": "Doğu Anadolu",
+
+      "ADIYAMAN": "Güneydoğu Anadolu", "BATMAN": "Güneydoğu Anadolu", "DİYARBAKIR": "Güneydoğu Anadolu",
+      "GAZİANTEP": "Güneydoğu Anadolu", "KİLİS": "Güneydoğu Anadolu", "MARDİN": "Güneydoğu Anadolu",
+      "SİİRT": "Güneydoğu Anadolu", "ŞANLIURFA": "Güneydoğu Anadolu", "ŞIRNAK": "Güneydoğu Anadolu"
+    };
+
     const state = {
       mode: "single",
       diff: "easy",
@@ -492,6 +610,7 @@
       totalRounds: 10,
       round: 0,
       currentPlayer: 1,
+      names: { 1: "Oyuncu 1", 2: "Oyuncu 2" },
       scores: { 1: 0, 2: 0 },
       cities: [],
       deck: [],
@@ -503,6 +622,15 @@
       projection: null,
       path: null
     };
+
+    // Bölge rehberini oluştur
+    const legendEl = document.getElementById("region-legend");
+    Object.entries(REGION_COLORS).forEach(([region, color]) => {
+      const item = document.createElement("div");
+      item.className = "legend-item";
+      item.innerHTML = `<span class="legend-dot" style="background:${color}"></span>${region}`;
+      legendEl.appendChild(item);
+    });
 
     // =====================
     // SES MOTORU (Web Audio API)
@@ -629,6 +757,21 @@
     // =====================
     // OYUN MANTIĞI
     // =====================
+    function updateNameInputsVisibility() {
+      const box = document.getElementById("name-inputs-box");
+      const p2Input = document.getElementById("p2-name-input");
+      const label = document.getElementById("names-label");
+      if (state.mode === "duo") {
+        box.classList.remove("single");
+        p2Input.style.display = "block";
+        label.textContent = "Oyuncu İsimleri";
+      } else {
+        box.classList.add("single");
+        p2Input.style.display = "none";
+        label.textContent = "Oyuncu Adı";
+      }
+    }
+
     function setupOptionGroup(groupId, key) {
       const group = document.getElementById(groupId);
       group.addEventListener("click", (e) => {
@@ -638,6 +781,7 @@
         e.target.classList.add("active");
         const val = e.target.dataset.val;
         state[key] = key === "timeLimit" ? Number(val) : val;
+        if (key === "mode") updateNameInputsVisibility();
       });
     }
     setupOptionGroup("mode-group", "mode");
@@ -686,6 +830,7 @@
 
       const wrapper = document.getElementById("map-wrapper");
       wrapper.classList.toggle("hard-mode", state.diff === "hard");
+      legendEl.style.display = state.diff === "easiest" ? "flex" : "none";
 
       const g = svg.append("g").attr("id", "map-layer");
 
@@ -696,6 +841,14 @@
         .attr("class", "province")
         .attr("d", state.path)
         .attr("id", d => "prov-" + normalizeName(d.properties.name).replace(/\s+/g, "-"))
+        .style("fill", d => {
+          if (state.diff === "easiest") {
+            const region = CITY_REGION_MAP[normalizeName(d.properties.name)];
+            return REGION_COLORS[region] || "#1e293b";
+          }
+          return null;
+        })
+        .style("stroke", d => state.diff === "easiest" ? "rgba(255,255,255,0.45)" : null)
         .on("click", function (event, d) {
           handleProvinceClick(event, d);
         });
@@ -711,7 +864,8 @@
         .style("fill", "none")
         .style("stroke-opacity", "0.25");
 
-      if (state.diff === "easy") {
+      // En Kolay ve Kolay modda il isimleri görünür
+      if (state.diff === "easy" || state.diff === "easiest") {
         g.selectAll("text.city-label")
           .data(state.cities)
           .enter()
@@ -736,6 +890,15 @@
     function startGame() {
       getAudioCtx();
       sfx.click();
+
+      const rawP1 = document.getElementById("p1-name-input").value.trim();
+      const rawP2 = document.getElementById("p2-name-input").value.trim();
+      state.names[1] = rawP1 || "Oyuncu 1";
+      state.names[2] = rawP2 || "Oyuncu 2";
+
+      document.getElementById("p1-label").textContent = state.names[1];
+      document.getElementById("p2-label").textContent = state.names[2];
+
       document.getElementById("setup-screen").style.display = "none";
       document.getElementById("end-modal").style.display = "none";
       document.getElementById("game-screen").style.display = "flex";
@@ -840,7 +1003,7 @@
         const pts = 100 + bonus;
         state.scores[state.currentPlayer] += pts;
         highlightProvince(targetName, "correct");
-        showToast(`Doğru! +${pts} puan`, "#22c55e");
+        showToast(`Doğru ${state.names[state.currentPlayer]}! +${pts} puan`, "#22c55e");
       } else {
         sfx.wrong();
         highlightProvince(clickedName, "wrong");
@@ -912,12 +1075,12 @@
       const title = document.getElementById("end-title");
 
       if (state.mode === "duo") {
-        if (state.scores[1] > state.scores[2]) title.textContent = "Oyuncu 1 Kazandı! 🏆";
-        else if (state.scores[2] > state.scores[1]) title.textContent = "Oyuncu 2 Kazandı! 🏆";
+        if (state.scores[1] > state.scores[2]) title.textContent = `${state.names[1]} Kazandı! 🏆`;
+        else if (state.scores[2] > state.scores[1]) title.textContent = `${state.names[2]} Kazandı! 🏆`;
         else title.textContent = "Berabere! 🤝";
-        summary.textContent = `O1: ${state.scores[1]} puan  —  O2: ${state.scores[2]} puan`;
+        summary.textContent = `${state.names[1]}: ${state.scores[1]} puan  —  ${state.names[2]}: ${state.scores[2]} puan`;
       } else {
-        title.textContent = "Oyun Bitti!";
+        title.textContent = `Tebrikler ${state.names[1]}!`;
         summary.textContent = `Toplam Skorun: ${state.scores[1]} puan`;
       }
     }
