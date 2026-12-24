@@ -3,14 +3,18 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0b1120" />
   <title>İl Bulmaca - Türkiye Haritası Oyunu</title>
   <script src="https://d3js.org/d3.v7.min.js"></script>
   <style>
     :root {
       --bg: #0b1120;
       --surface: #111827;
-      --card: rgba(17, 24, 39, 0.85);
-      --border: rgba(255, 255, 255, 0.12);
+      --card: rgba(17, 24, 39, 0.88);
+      --border: rgba(255, 255, 255, 0.14);
       --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #38bdf8;
@@ -22,6 +26,7 @@
     * {
       box-sizing: border-box;
       -webkit-tap-highlight-color: transparent;
+      -webkit-user-select: none;
       user-select: none;
     }
 
@@ -35,6 +40,7 @@
       background: radial-gradient(circle at top, #172554 0%, var(--bg) 60%);
       color: var(--text);
       overflow: hidden;
+      overscroll-behavior: none;
     }
 
     /* BAŞLANGIÇ EKRANI */
@@ -45,15 +51,20 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 16px;
+      padding: calc(16px + env(safe-area-inset-top)) calc(16px + env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) calc(16px + env(safe-area-inset-left));
       background: radial-gradient(circle at top, #1e293b 0%, #0b1120 70%);
     }
 
-    .setup-fs-btn {
+    .top-right-controls {
       position: fixed;
-      top: 16px;
-      right: 16px;
+      top: calc(14px + env(safe-area-inset-top));
+      right: calc(14px + env(safe-area-inset-right));
       z-index: 55;
+      display: flex;
+      gap: 8px;
+    }
+
+    .setup-util-btn {
       background: rgba(255, 255, 255, 0.1);
       border: 1px solid var(--border);
       color: var(--text);
@@ -62,7 +73,14 @@
       font-size: 13px;
       font-weight: 600;
       cursor: pointer;
-      backdrop-filter: blur(10px);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .setup-util-btn:active {
+      transform: scale(0.95);
+      background: rgba(255, 255, 255, 0.2);
     }
 
     .setup-card {
@@ -91,7 +109,7 @@
       text-align: center;
       color: var(--muted);
       font-size: 14px;
-      margin: 0 0 22px;
+      margin: 0 0 20px;
     }
 
     .group-label {
@@ -161,8 +179,9 @@
       flex-direction: column;
       width: 100%;
       height: 100%;
-      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
       transform-origin: center center;
+      will-change: transform;
     }
 
     .game-rotator.rotated-180 {
@@ -174,21 +193,22 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
-      padding: 10px 14px;
-      background: rgba(15, 23, 42, 0.78);
+      padding: calc(8px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) 8px calc(12px + env(safe-area-inset-left));
+      background: rgba(15, 23, 42, 0.82);
       backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
       z-index: 10;
     }
 
     .scores {
       display: flex;
-      gap: 8px;
+      gap: 6px;
       align-items: center;
     }
 
     .score-pill {
-      padding: 6px 10px;
+      padding: 5px 10px;
       border-radius: 999px;
       font-size: 13px;
       font-weight: 700;
@@ -199,7 +219,7 @@
 
     .score-pill.active-p {
       border-color: var(--accent);
-      background: rgba(56, 189, 248, 0.2);
+      background: rgba(56, 189, 248, 0.22);
       color: #e0f2fe;
     }
 
@@ -210,14 +230,14 @@
     }
 
     .target-label {
-      font-size: 11px;
+      font-size: 10px;
       color: var(--muted);
       text-transform: uppercase;
       letter-spacing: 0.06em;
     }
 
     .target-city {
-      font-size: 20px;
+      font-size: 19px;
       font-weight: 800;
       color: #fde047;
       white-space: nowrap;
@@ -232,9 +252,9 @@
     }
 
     .timer-badge {
-      min-width: 46px;
+      min-width: 44px;
       text-align: center;
-      padding: 6px 8px;
+      padding: 5px 8px;
       border-radius: 10px;
       background: rgba(245, 158, 11, 0.2);
       border: 1px solid rgba(245, 158, 11, 0.5);
@@ -243,11 +263,17 @@
       font-size: 14px;
     }
 
+    .timer-badge.urgent {
+      background: rgba(239, 68, 68, 0.28);
+      border-color: var(--danger);
+      color: #fecaca;
+    }
+
     .icon-btn {
       background: rgba(255, 255, 255, 0.08);
       border: 1px solid var(--border);
       color: white;
-      padding: 6px 10px;
+      padding: 6px 9px;
       border-radius: 10px;
       font-size: 13px;
       font-weight: 600;
@@ -267,7 +293,7 @@
       align-items: center;
       justify-content: center;
       overflow: hidden;
-      padding: 6px;
+      padding: 4px env(safe-area-inset-right) calc(6px + env(safe-area-inset-bottom)) env(safe-area-inset-left);
     }
 
     svg#turkey-map {
@@ -281,7 +307,7 @@
       stroke: #475569;
       stroke-width: 0.8px;
       cursor: pointer;
-      transition: fill 0.2s ease, stroke 0.2s ease;
+      transition: fill 0.18s ease, stroke 0.18s ease;
     }
 
     .province:hover {
@@ -330,20 +356,22 @@
     /* TOAST BİLDİRİMİ */
     #feedback-toast {
       position: fixed;
-      bottom: 20px;
+      bottom: calc(18px + env(safe-area-inset-bottom));
       left: 50%;
       transform: translateX(-50%);
-      padding: 10px 20px;
+      padding: 10px 18px;
       border-radius: 999px;
       background: rgba(15, 23, 42, 0.95);
       border: 1px solid var(--border);
       font-weight: 700;
       font-size: 14px;
-      z-index: 40;
+      z-index: 70;
       opacity: 0;
       pointer-events: none;
       transition: opacity 0.25s ease;
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+      text-align: center;
+      max-width: 90vw;
     }
 
     #feedback-toast.show {
@@ -368,13 +396,23 @@
       justify-content: center;
       padding: 16px;
     }
+
+    @media (max-width: 520px) {
+      .target-city { font-size: 16px; }
+      .score-pill { font-size: 12px; padding: 4px 8px; }
+      .icon-btn { padding: 5px 8px; font-size: 12px; }
+    }
   </style>
 </head>
 <body>
 
   <!-- BAŞLANGIÇ EKRANI -->
   <div id="setup-screen">
-    <button class="setup-fs-btn fs-toggle-btn" title="Tam Ekran">⛶ Tam Ekran</button>
+    <div class="top-right-controls">
+      <button class="setup-util-btn mute-toggle-btn" title="Sesi Aç/Kapat">🔊</button>
+      <button class="setup-util-btn fs-toggle-btn" title="Tam Ekran">⛶ Tam Ekran</button>
+    </div>
+
     <div class="setup-card">
       <h1 class="title">İl Bulmaca TR</h1>
       <p class="subtitle">81 ilin gerçek sınırlarıyla tek veya iki kişilik yarış</p>
@@ -414,12 +452,13 @@
         </div>
 
         <div class="target-box">
-          <div class="target-label" id="turn-label">Bulunacak İl (<span id="round-info">1/10</span>)</div>
+          <div class="target-label">Bul (<span id="round-info">1/10</span>)</div>
           <div class="target-city" id="target-city">---</div>
         </div>
 
         <div class="right-hud">
           <div class="timer-badge" id="timer-badge">10s</div>
+          <button class="icon-btn mute-toggle-btn" title="Sesi Aç/Kapat">🔊</button>
           <button class="icon-btn fs-toggle-btn" title="Tam Ekran">⛶</button>
           <button class="icon-btn" id="menu-btn">Menü</button>
         </div>
@@ -460,34 +499,119 @@
       timer: null,
       timeLeft: 0,
       locked: false,
+      muted: false,
       projection: null,
       path: null
     };
 
-    // TAM EKRAN KONTROLÜ
+    // =====================
+    // SES MOTORU (Web Audio API)
+    // =====================
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, duration = 0.12, type = "sine", gainVal = 0.14, delay = 0) {
+      if (state.muted) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+      const now = ctx.currentTime + delay;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(gainVal, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + duration);
+    }
+
+    const sfx = {
+      click: () => playTone(520, 0.05, "triangle", 0.08),
+      correct: () => {
+        playTone(523.25, 0.12, "sine", 0.15, 0);
+        playTone(659.25, 0.12, "sine", 0.15, 0.09);
+        playTone(783.99, 0.22, "sine", 0.16, 0.18);
+      },
+      wrong: () => {
+        playTone(220, 0.16, "sawtooth", 0.12, 0);
+        playTone(170, 0.24, "sawtooth", 0.12, 0.13);
+      },
+      tick: () => playTone(880, 0.05, "square", 0.05),
+      timeout: () => {
+        playTone(300, 0.2, "triangle", 0.14, 0);
+        playTone(220, 0.3, "triangle", 0.14, 0.18);
+      },
+      win: () => {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+          playTone(f, 0.22, "sine", 0.16, i * 0.11);
+        });
+      }
+    };
+
+    function updateMuteButtons() {
+      document.querySelectorAll(".mute-toggle-btn").forEach(btn => {
+        btn.textContent = state.muted ? "🔇" : "🔊";
+      });
+    }
+
+    document.querySelectorAll(".mute-toggle-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.muted = !state.muted;
+        updateMuteButtons();
+        if (!state.muted) sfx.click();
+      });
+    });
+
+    // =====================
+    // AKILLI TAM EKRAN KONTROLÜ
+    // =====================
     function isFullscreen() {
       return !!(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement);
     }
 
-    function toggleFullscreen() {
+    function canFullscreen() {
       const el = document.documentElement;
-      if (!isFullscreen()) {
-        if (el.requestFullscreen) el.requestFullscreen();
-        else if (el.webkitRequestFullscreen) el.webkitRequestFullscreen();
-        else if (el.mozRequestFullScreen) el.mozRequestFullScreen();
-        else if (el.msRequestFullscreen) el.msRequestFullscreen();
-      } else {
-        if (document.exitFullscreen) document.exitFullscreen();
-        else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
-        else if (document.mozCancelFullScreen) document.mozCancelFullScreen();
-        else if (document.msExitFullscreen) document.msExitFullscreen();
+      return !!(el.requestFullscreen || el.webkitRequestFullscreen || el.mozRequestFullScreen || el.msRequestFullscreen);
+    }
+
+    function toggleFullscreen() {
+      sfx.click();
+      if (!canFullscreen()) {
+        showToast("iPhone'da tam ekran için: Paylaş → Ana Ekrana Ekle", "#38bdf8");
+        return;
+      }
+      const el = document.documentElement;
+      try {
+        if (!isFullscreen()) {
+          const req = el.requestFullscreen || el.webkitRequestFullscreen || el.mozRequestFullScreen || el.msRequestFullscreen;
+          const res = req.call(el);
+          if (res && typeof res.catch === "function") {
+            res.catch(() => showToast("Bu tarayıcı tam ekranı kısıtlıyor.", "#f59e0b"));
+          }
+        } else {
+          const ex = document.exitFullscreen || document.webkitExitFullscreen || document.mozCancelFullScreen || document.msExitFullscreen;
+          ex.call(document);
+        }
+      } catch (e) {
+        showToast("Tam ekran açılamadı. Tarayıcı ayarlarını kontrol edin.", "#f59e0b");
       }
     }
 
     function updateFullscreenButtons() {
       const active = isFullscreen();
       document.querySelectorAll(".fs-toggle-btn").forEach(btn => {
-        if (btn.classList.contains("setup-fs-btn")) {
+        if (btn.classList.contains("setup-util-btn")) {
           btn.textContent = active ? "✕ Çık" : "⛶ Tam Ekran";
         } else {
           btn.textContent = active ? "✕" : "⛶";
@@ -502,11 +626,14 @@
       document.addEventListener(ev, updateFullscreenButtons);
     });
 
-    // Seçim butonları
+    // =====================
+    // OYUN MANTIĞI
+    // =====================
     function setupOptionGroup(groupId, key) {
       const group = document.getElementById(groupId);
       group.addEventListener("click", (e) => {
         if (!e.target.classList.contains("opt-btn")) return;
+        sfx.click();
         group.querySelectorAll(".opt-btn").forEach(b => b.classList.remove("active"));
         e.target.classList.add("active");
         const val = e.target.dataset.val;
@@ -517,12 +644,14 @@
     setupOptionGroup("diff-group", "diff");
     setupOptionGroup("time-group", "timeLimit");
 
+    let toastTimer = null;
     function showToast(msg, color = "#f8fafc") {
       const t = document.getElementById("feedback-toast");
       t.textContent = msg;
       t.style.color = color;
       t.classList.add("show");
-      setTimeout(() => t.classList.remove("show"), 1400);
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => t.classList.remove("show"), 1800);
     }
 
     function normalizeName(str) {
@@ -605,6 +734,8 @@
     }
 
     function startGame() {
+      getAudioCtx();
+      sfx.click();
       document.getElementById("setup-screen").style.display = "none";
       document.getElementById("end-modal").style.display = "none";
       document.getElementById("game-screen").style.display = "flex";
@@ -659,6 +790,7 @@
     function startTimer() {
       clearInterval(state.timer);
       const badge = document.getElementById("timer-badge");
+      badge.classList.remove("urgent");
       if (state.timeLimit === 0) {
         badge.textContent = "∞";
         return;
@@ -669,6 +801,10 @@
       state.timer = setInterval(() => {
         state.timeLeft--;
         badge.textContent = state.timeLeft + "s";
+        if (state.timeLeft <= 3 && state.timeLeft > 0) {
+          badge.classList.add("urgent");
+          sfx.tick();
+        }
         if (state.timeLeft <= 0) {
           clearInterval(state.timer);
           handleTimeout();
@@ -679,8 +815,9 @@
     function handleTimeout() {
       if (state.locked) return;
       state.locked = true;
+      sfx.timeout();
       highlightProvince(state.target.properties.name, "correct");
-      showToast(`Süre doldu! Doğru cevap: ${state.target.properties.name}`, "#f59e0b");
+      showToast(`Süre doldu! Doğru: ${state.target.properties.name}`, "#f59e0b");
       advanceAfterDelay();
     }
 
@@ -698,12 +835,14 @@
       const targetName = state.target.properties.name;
 
       if (normalizeName(clickedName) === normalizeName(targetName)) {
+        sfx.correct();
         const bonus = state.timeLimit > 0 ? state.timeLeft * 5 : 20;
         const pts = 100 + bonus;
         state.scores[state.currentPlayer] += pts;
         highlightProvince(targetName, "correct");
         showToast(`Doğru! +${pts} puan`, "#22c55e");
       } else {
+        sfx.wrong();
         highlightProvince(clickedName, "wrong");
         highlightProvince(targetName, "correct");
         showToast(`Yanlış! (${clickedName})`, "#ef4444");
@@ -721,6 +860,9 @@
       const distPx = Math.hypot(mx - tx, my - ty);
       const km = Math.round(distPx * 1.75);
       const pts = Math.max(0, Math.round(100 - km * 0.25));
+
+      if (pts >= 60) sfx.correct();
+      else sfx.wrong();
 
       state.scores[state.currentPlayer] += pts;
       highlightProvince(state.target.properties.name, "correct");
@@ -759,11 +901,12 @@
           state.currentPlayer = state.currentPlayer === 1 ? 2 : 1;
         }
         nextTurn();
-      }, 1500);
+      }, 1450);
     }
 
     function endGame() {
       clearInterval(state.timer);
+      sfx.win();
       document.getElementById("end-modal").style.display = "flex";
       const summary = document.getElementById("end-summary");
       const title = document.getElementById("end-title");
@@ -782,6 +925,7 @@
     document.getElementById("start-btn").addEventListener("click", startGame);
     document.getElementById("replay-btn").addEventListener("click", startGame);
     document.getElementById("menu-btn").addEventListener("click", () => {
+      sfx.click();
       clearInterval(state.timer);
       document.getElementById("game-screen").style.display = "none";
       document.getElementById("setup-screen").style.display = "flex";
