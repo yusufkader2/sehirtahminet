@@ -91,7 +91,7 @@
 
     .setup-card {
       width: 100%;
-      max-width: 500px;
+      max-width: 520px;
       background: var(--card);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
@@ -208,6 +208,7 @@
     }
 
     .game-rotator {
+      position: relative;
       flex: 1;
       display: flex;
       flex-direction: column;
@@ -374,7 +375,12 @@
     svg#turkey-map {
       width: 100%;
       height: 100%;
-      touch-action: none;
+      touch-action: manipulation;
+    }
+
+    #map-layer {
+      transition: transform 0.25s ease;
+      transform-origin: center center;
     }
 
     .province {
@@ -428,9 +434,9 @@
       text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
     }
 
-    /* TOAST BİLDİRİMİ */
+    /* TOAST BİLDİRİMİ (Artık game-rotator içinde, ekranla birlikte döner) */
     #feedback-toast {
-      position: fixed;
+      position: absolute;
       bottom: calc(18px + env(safe-area-inset-bottom));
       left: 50%;
       transform: translateX(-50%);
@@ -446,7 +452,7 @@
       transition: opacity 0.25s ease;
       box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
       text-align: center;
-      max-width: 90vw;
+      max-width: 90%;
     }
 
     #feedback-toast.show {
@@ -505,11 +511,12 @@
         <input type="text" id="p2-name-input" class="name-input" placeholder="2. Oyuncu adı" maxlength="16" style="display:none;" />
       </div>
 
-      <div class="group-label">Zorluk Seviyesi</div>
+      <div class="group-label">Zorluk / Mod</div>
       <div class="btn-group" id="diff-group">
         <button class="opt-btn" data-val="easiest">En Kolay (Bölgeli)</button>
         <button class="opt-btn active" data-val="easy">Kolay (İsimli)</button>
         <button class="opt-btn" data-val="medium">Orta (İsimsiz)</button>
+        <button class="opt-btn" data-val="plate">Plaka Modu</button>
         <button class="opt-btn" data-val="hard">Zor (Göz Kararı)</button>
       </div>
 
@@ -535,7 +542,7 @@
         </div>
 
         <div class="target-box">
-          <div class="target-label">Bul (<span id="round-info">1/10</span>)</div>
+          <div class="target-label" id="target-label-text">Bul (<span id="round-info">1/10</span>)</div>
           <div class="target-city" id="target-city">---</div>
         </div>
 
@@ -558,10 +565,10 @@
         <div id="loading-msg">Türkiye haritası yükleniyor...</div>
         <svg id="turkey-map" viewBox="0 0 1000 440" preserveAspectRatio="xMidYMid meet"></svg>
       </div>
+
+      <div id="feedback-toast"></div>
     </div>
   </div>
-
-  <div id="feedback-toast"></div>
 
   <!-- BİTİŞ MODALI -->
   <div id="end-modal">
@@ -590,11 +597,11 @@
       "EDİRNE": "Marmara", "İSTANBUL": "Marmara", "KIRKLARELİ": "Marmara", "KOCAELİ": "Marmara",
       "SAKARYA": "Marmara", "TEKİRDAĞ": "Marmara", "YALOVA": "Marmara",
 
-      "AFYONKARAHİSAR": "Ege", "AYDIN": "Ege", "DENİZLİ": "Ege", "İZMİR": "Ege",
+      "AFYON": "Ege", "AFYONKARAHİSAR": "Ege", "AYDIN": "Ege", "DENİZLİ": "Ege", "İZMİR": "Ege",
       "KÜTAHYA": "Ege", "MANİSA": "Ege", "MUĞLA": "Ege", "UŞAK": "Ege",
 
       "ADANA": "Akdeniz", "ANTALYA": "Akdeniz", "BURDUR": "Akdeniz", "HATAY": "Akdeniz",
-      "ISPARTA": "Akdeniz", "KAHRAMANMARAŞ": "Akdeniz", "MERSİN": "Akdeniz", "İÇEL": "Akdeniz", "OSMANİYE": "Akdeniz",
+      "ISPARTA": "Akdeniz", "KAHRAMANMARAŞ": "Akdeniz", "K.MARAŞ": "Akdeniz", "MERSİN": "Akdeniz", "İÇEL": "Akdeniz", "OSMANİYE": "Akdeniz",
 
       "AKSARAY": "İç Anadolu", "ANKARA": "İç Anadolu", "ÇANKIRI": "İç Anadolu", "ESKİŞEHİR": "İç Anadolu",
       "KARAMAN": "İç Anadolu", "KAYSERİ": "İç Anadolu", "KIRIKKALE": "İç Anadolu", "KIRŞEHİR": "İç Anadolu",
@@ -616,6 +623,26 @@
       "SİİRT": "Güneydoğu Anadolu", "ŞANLIURFA": "Güneydoğu Anadolu", "ŞIRNAK": "Güneydoğu Anadolu"
     };
 
+    const CITY_PLATES = {
+      "ADANA": "01", "ADIYAMAN": "02", "AFYON": "03", "AFYONKARAHİSAR": "03", "AĞRI": "04",
+      "AMASYA": "05", "ANKARA": "06", "ANTALYA": "07", "ARTVİN": "08", "AYDIN": "09",
+      "BALIKESİR": "10", "BİLECİK": "11", "BİNGÖL": "12", "BİTLİS": "13", "BOLU": "14",
+      "BURDUR": "15", "BURSA": "16", "ÇANAKKALE": "17", "ÇANKIRI": "18", "ÇORUM": "19",
+      "DENİZLİ": "20", "DİYARBAKIR": "21", "EDİRNE": "22", "ELAZIĞ": "23", "ERZİNCAN": "24",
+      "ERZURUM": "25", "ESKİŞEHİR": "26", "GAZİANTEP": "27", "GİRESUN": "28", "GÜMÜŞHANE": "29",
+      "HAKKARİ": "30", "HATAY": "31", "ISPARTA": "32", "MERSİN": "33", "İÇEL": "33",
+      "İSTANBUL": "34", "İZMİR": "35", "KARS": "36", "KASTAMONU": "37", "KAYSERİ": "38",
+      "KIRKLARELİ": "39", "KIRŞEHİR": "40", "KOCAELİ": "41", "KONYA": "42", "KÜTAHYA": "43",
+      "MALATYA": "44", "MANİSA": "45", "KAHRAMANMARAŞ": "46", "K.MARAŞ": "46", "MARDİN": "47",
+      "MUĞLA": "48", "MUŞ": "49", "NEVŞEHİR": "50", "NİĞDE": "51", "ORDU": "52",
+      "RİZE": "53", "SAKARYA": "54", "SAMSUN": "55", "SİİRT": "56", "SİNOP": "57",
+      "SİVAS": "58", "TEKİRDAĞ": "59", "TOKAT": "60", "TRABZON": "61", "TUNCELİ": "62",
+      "ŞANLIURFA": "63", "UŞAK": "64", "VAN": "65", "YOZGAT": "66", "ZONGULDAK": "67",
+      "AKSARAY": "68", "BAYBURT": "69", "KARAMAN": "70", "KIRIKKALE": "71", "BATMAN": "72",
+      "ŞIRNAK": "73", "BARTIN": "74", "ARDAHAN": "75", "IĞDIR": "76", "YALOVA": "77",
+      "KARABÜK": "78", "KİLİS": "79", "OSMANİYE": "80", "DÜZCE": "81"
+    };
+
     const state = {
       mode: "single",
       diff: "easy",
@@ -634,8 +661,7 @@
       muted: false,
       projection: null,
       path: null,
-      zoomBehavior: null,
-      mapSvg: null,
+      mapScale: 1,
       mapLayer: null
     };
 
@@ -771,8 +797,36 @@
     });
 
     // =====================
-    // OYUN MANTIĞI & ZOOM
+    // OYUN MANTIĞI & SADECE BUTONLA ZOOM
     // =====================
+    function applyMapScale() {
+      const layer = document.getElementById("map-layer");
+      if (layer) {
+        layer.style.transform = `scale(${state.mapScale})`;
+      }
+    }
+
+    document.getElementById("zoom-in-btn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      sfx.click();
+      state.mapScale = Math.min(2.6, +(state.mapScale + 0.25).toFixed(2));
+      applyMapScale();
+    });
+
+    document.getElementById("zoom-out-btn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      sfx.click();
+      state.mapScale = Math.max(0.8, +(state.mapScale - 0.25).toFixed(2));
+      applyMapScale();
+    });
+
+    document.getElementById("zoom-reset-btn").addEventListener("click", (e) => {
+      e.stopPropagation();
+      sfx.click();
+      state.mapScale = 1;
+      applyMapScale();
+    });
+
     function updateNameInputsVisibility() {
       const box = document.getElementById("name-inputs-box");
       const p2Input = document.getElementById("p2-name-input");
@@ -849,18 +903,9 @@
       legendEl.style.display = state.diff === "easiest" ? "flex" : "none";
 
       const g = svg.append("g").attr("id", "map-layer");
-      state.mapSvg = svg;
       state.mapLayer = g;
-
-      state.zoomBehavior = d3.zoom()
-        .scaleExtent([1, 4.5])
-        .translateExtent([[-120, -80], [width + 120, height + 80]])
-        .on("zoom", (event) => {
-          g.attr("transform", event.transform);
-        });
-
-      svg.call(state.zoomBehavior);
-      svg.call(state.zoomBehavior.transform, d3.zoomIdentity);
+      state.mapScale = 1;
+      applyMapScale();
 
       g.selectAll("path.province")
         .data(state.cities)
@@ -914,31 +959,6 @@
       }
     }
 
-    // Zoom buton olayları
-    document.getElementById("zoom-in-btn").addEventListener("click", (e) => {
-      e.stopPropagation();
-      if (state.mapSvg && state.zoomBehavior) {
-        sfx.click();
-        state.mapSvg.transition().duration(220).call(state.zoomBehavior.scaleBy, 1.45);
-      }
-    });
-
-    document.getElementById("zoom-out-btn").addEventListener("click", (e) => {
-      e.stopPropagation();
-      if (state.mapSvg && state.zoomBehavior) {
-        sfx.click();
-        state.mapSvg.transition().duration(220).call(state.zoomBehavior.scaleBy, 0.7);
-      }
-    });
-
-    document.getElementById("zoom-reset-btn").addEventListener("click", (e) => {
-      e.stopPropagation();
-      if (state.mapSvg && state.zoomBehavior) {
-        sfx.click();
-        state.mapSvg.transition().duration(250).call(state.zoomBehavior.transform, d3.zoomIdentity);
-      }
-    });
-
     function startGame() {
       getAudioCtx();
       sfx.click();
@@ -960,8 +980,7 @@
       state.scores = { 1: 0, 2: 0 };
       state.totalRounds = 10;
 
-      document.getElementById("p1-score").textContent = "0";
-      document.getElementById("p2-score").textContent = "0";
+      updateScores();
       document.getElementById("p2-pill").style.display = state.mode === "duo" ? "block" : "none";
       document.getElementById("game-rotator").classList.remove("rotated-180");
 
@@ -986,8 +1005,16 @@
 
       state.locked = false;
       state.target = state.deck[state.round];
-      document.getElementById("target-city").textContent = state.target.properties.name;
-      document.getElementById("round-info").textContent = `${state.round + 1}/${state.totalRounds}`;
+      const cityName = state.target.properties.name;
+      const plate = CITY_PLATES[normalizeName(cityName)] || "??";
+
+      if (state.diff === "plate") {
+        document.getElementById("target-label-text").innerHTML = `Plaka (<span id="round-info">${state.round + 1}/${state.totalRounds}</span>)`;
+        document.getElementById("target-city").textContent = `${plate}`;
+      } else {
+        document.getElementById("target-label-text").innerHTML = `Bul (<span id="round-info">${state.round + 1}/${state.totalRounds}</span>)`;
+        document.getElementById("target-city").textContent = cityName;
+      }
 
       document.getElementById("p1-pill").classList.toggle("active-p", state.currentPlayer === 1);
       document.getElementById("p2-pill").classList.toggle("active-p", state.currentPlayer === 2);
@@ -1048,14 +1075,15 @@
 
       const clickedName = d.properties.name;
       const targetName = state.target.properties.name;
+      const activePlayer = state.currentPlayer;
 
       if (normalizeName(clickedName) === normalizeName(targetName)) {
         sfx.correct();
         const bonus = state.timeLimit > 0 ? state.timeLeft * 5 : 20;
         const pts = 100 + bonus;
-        state.scores[state.currentPlayer] += pts;
+        state.scores[activePlayer] = (state.scores[activePlayer] || 0) + pts;
         highlightProvince(targetName, "correct");
-        showToast(`Doğru ${state.names[state.currentPlayer]}! +${pts} puan`, "#22c55e");
+        showToast(`Doğru ${state.names[activePlayer]}! +${pts} puan`, "#22c55e");
       } else {
         sfx.wrong();
         highlightProvince(clickedName, "wrong");
@@ -1075,11 +1103,12 @@
       const distPx = Math.hypot(mx - tx, my - ty);
       const km = Math.round(distPx * 1.75);
       const pts = Math.max(0, Math.round(100 - km * 0.25));
+      const activePlayer = state.currentPlayer;
 
       if (pts >= 60) sfx.correct();
       else sfx.wrong();
 
-      state.scores[state.currentPlayer] += pts;
+      state.scores[activePlayer] = (state.scores[activePlayer] || 0) + pts;
       highlightProvince(state.target.properties.name, "correct");
 
       if (state.mapLayer) {
