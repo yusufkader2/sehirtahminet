@@ -130,7 +130,7 @@
 
     .btn-group {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(95px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
       gap: 8px;
     }
 
@@ -434,7 +434,7 @@
       text-shadow: 0 1px 3px rgba(0, 0, 0, 0.95);
     }
 
-    /* TOAST BİLDİRİMİ (Artık game-rotator içinde, ekranla birlikte döner) */
+    /* TOAST BİLDİRİMİ (game-rotator içinde, ekranla birlikte döner) */
     #feedback-toast {
       position: absolute;
       bottom: calc(18px + env(safe-area-inset-bottom));
@@ -516,7 +516,8 @@
         <button class="opt-btn" data-val="easiest">En Kolay (Bölgeli)</button>
         <button class="opt-btn active" data-val="easy">Kolay (İsimli)</button>
         <button class="opt-btn" data-val="medium">Orta (İsimsiz)</button>
-        <button class="opt-btn" data-val="plate">Plaka Modu</button>
+        <button class="opt-btn" data-val="plate-named">Plaka (İsimli)</button>
+        <button class="opt-btn" data-val="plate">Plaka (İsimsiz)</button>
         <button class="opt-btn" data-val="hard">Zor (Göz Kararı)</button>
       </div>
 
@@ -937,7 +938,8 @@
         .style("fill", "none")
         .style("stroke-opacity", "0.25");
 
-      if (state.diff === "easy" || state.diff === "easiest") {
+      // En Kolay, Kolay ve Plaka (İsimli) modlarda il isimleri görünür
+      if (state.diff === "easy" || state.diff === "easiest" || state.diff === "plate-named") {
         g.selectAll("text.city-label")
           .data(state.cities)
           .enter()
@@ -1008,7 +1010,7 @@
       const cityName = state.target.properties.name;
       const plate = CITY_PLATES[normalizeName(cityName)] || "??";
 
-      if (state.diff === "plate") {
+      if (state.diff === "plate" || state.diff === "plate-named") {
         document.getElementById("target-label-text").innerHTML = `Plaka (<span id="round-info">${state.round + 1}/${state.totalRounds}</span>)`;
         document.getElementById("target-city").textContent = `${plate}`;
       } else {
