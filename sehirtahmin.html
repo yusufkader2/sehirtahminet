@@ -580,6 +580,35 @@
     </div>
   </div>
 
+  <!-- FIREBASE (MODÜL) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+    import { getFirestore, collection, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyCRxb8g_Z10SRHNvhbMq_1OIWAmJnBYcnQ",
+      authDomain: "ilbulmaca.firebaseapp.com",
+      projectId: "ilbulmaca",
+      storageBucket: "ilbulmaca.firebasestorage.app",
+      messagingSenderId: "182481844573",
+      appId: "1:182481844573:web:01eea3e4832e526be650b4"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    window.saveGameToFirebase = async function(payload) {
+      try {
+        await addDoc(collection(db, "games"), {
+          ...payload,
+          createdAt: serverTimestamp()
+        });
+      } catch (err) {
+        console.warn("Firebase kayıt hatası:", err);
+      }
+    };
+  </script>
+
   <script>
     const GEOJSON_URL = "https://raw.githubusercontent.com/cihadturhan/tr-geojson/master/geo/tr-cities-utf8.json";
 
@@ -666,7 +695,6 @@
       mapLayer: null
     };
 
-    // Bölge rehberi
     const legendEl = document.getElementById("region-legend");
     Object.entries(REGION_COLORS).forEach(([region, color]) => {
       const item = document.createElement("div");
@@ -675,9 +703,6 @@
       legendEl.appendChild(item);
     });
 
-    // =====================
-    // SES MOTORU
-    // =====================
     let audioCtx = null;
     function getAudioCtx() {
       if (!audioCtx) {
@@ -744,9 +769,6 @@
       });
     });
 
-    // =====================
-    // TAM EKRAN KONTROLÜ
-    // =====================
     function isFullscreen() {
       return !!(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement);
     }
@@ -797,9 +819,6 @@
       document.addEventListener(ev, updateFullscreenButtons);
     });
 
-    // =====================
-    // OYUN MANTIĞI & SADECE BUTONLA ZOOM
-    // =====================
     function applyMapScale() {
       const layer = document.getElementById("map-layer");
       if (layer) {
@@ -938,7 +957,6 @@
         .style("fill", "none")
         .style("stroke-opacity", "0.25");
 
-      // En Kolay, Kolay ve Plaka (İsimli) modlarda il isimleri görünür
       if (state.diff === "easy" || state.diff === "easiest" || state.diff === "plate-named") {
         g.selectAll("text.city-label")
           .data(state.cities)
@@ -1158,14 +1176,36 @@
       const summary = document.getElementById("end-summary");
       const title = document.getElementById("end-title");
 
+      let winner = state.names[1];
       if (state.mode === "duo") {
-        if (state.scores[1] > state.scores[2]) title.textContent = `${state.names[1]} Kazandı! 🏆`;
-        else if (state.scores[2] > state.scores[1]) title.textContent = `${state.names[2]} Kazandı! 🏆`;
-        else title.textContent = "Berabere! 🤝";
+        if (state.scores[1] > state.scores[2]) {
+          title.textContent = `${state.names[1]} Kazandı! 🏆`;
+          winner = state.names[1];
+        } else if (state.scores[2] > state.scores[1]) {
+          title.textContent = `${state.names[2]} Kazandı! 🏆`;
+          winner = state.names[2];
+        } else {
+          title.textContent = "Berabere! 🤝";
+          winner = "Berabere";
+        }
         summary.textContent = `${state.names[1]}: ${state.scores[1]} puan  —  ${state.names[2]}: ${state.scores[2]} puan`;
       } else {
         title.textContent = `Tebrikler ${state.names[1]}!`;
         summary.textContent = `Toplam Skorun: ${state.scores[1]} puan`;
+      }
+
+      // Firebase'e kaydet
+      if (typeof window.saveGameToFirebase === "function") {
+        window.saveGameToFirebase({
+          mode: state.mode,
+          diff: state.diff,
+          timeLimit: state.timeLimit,
+          p1Name: state.names[1],
+          p1Score: state.scores[1],
+          p2Name: state.mode === "duo" ? state.names[2] : null,
+          p2Score: state.mode === "duo" ? state.scores[2] : null,
+          winner: winner
+        });
       }
     }
 
